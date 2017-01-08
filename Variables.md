@@ -9,7 +9,7 @@ Here you can find all of the information about the available variables that you 
 
 # traefik.toml
 
-All of the `traefik.toml` file is done by declaring some object inside of the vars, we will go through section by section.
+All of the `traefik.toml` file is done by declaring some object inside of the vars, we will go through section by section. For simplicy sake I split them into sections and all of the config is under the `traefik_config` ofc if you use two or more of these sections they have to be under **one** `traefik_config`.
 
 ## Main Section 
 
@@ -107,9 +107,9 @@ Image we have the following structure for our playbook.
 
 ```bash
 ├── inventory
-│   └── traefik
+│   └── traefik
 ├── templates
-│   └── rules.toml.j2
+│   └── rules.toml.j2
 └── traefik.yml
 
 ```
@@ -126,3 +126,183 @@ vars:
 ```
 
 The above will tell the role to copy the template file to the conf directory with the name specified by the `filename` by default it will by the name `rules.toml` 
+
+## API backend
+
+Describing the following [section](https://docs.traefik.io/toml/#api-backend)
+
+```yml
+vars:
+  traefik_config:
+    api_backends:
+      address: ':8080'
+      CertFile: 'traefik.crt'
+      KeyFile: 'traefik.key'
+      ReadOnly: false
+      auth_basic:
+        - 'test:$apr1$H6uskkkW$IgXLP6ewTrSuBkTrqE8wj/'
+        - 'test2:$apr1$d9hr9HBB$4HxwgUir3HP4EsggP/QNo0'
+      auth_digest:
+        - 'test:traefik:a2688e031edb4be6a3797f3882655c05'
+        - 'test2:traefik:518845800f9e2bfb1f1f740ec24f074e'
+```
+
+## Docker backend
+
+Describing the following [section](https://docs.traefik.io/toml/#docker-backend)
+
+```yml
+vars:
+  traefik_config:
+    docker:
+      endpoint: 'unix:///var/run/docker.sock'
+      domain: 'docker.localhost'
+      watch: true
+      exposedbydefault: true
+      usebindportip: true
+      swarmmode: false
+      tls:
+        ca: '/etc/ssl/ca.crt'
+        cert: '/etc/ssl/docker.crt'
+        key: '/etc/ssl/docker.key'
+        insecureskipverify: true
+```
+
+## Marathon backend
+
+Describing the following [section](https://docs.traefik.io/toml/#marathon-backend)
+
+```yml
+vars:
+  traefik_config:
+              marathon:
+            endpoint: 'http://127.0.0.1:8080'
+            watch: true
+            domain: 'marathon.localhost'
+            filename: 'marathon.tmpl'
+            exposedByDefault: true
+            groupsAsSubDomains: true
+            marathonLBCompatibility: true
+            dcosToken: 'xxxx'
+            auth:
+              user: 'foo'
+              password: 'bar'
+            tls:
+              InsecureSkipVerify: true
+```
+
+## Mesos generic backend
+
+
+Describing the following [section](https://docs.traefik.io/toml/#mesos-generic-backend)
+
+```yml
+vars:
+  traefik_config:
+    mesos:
+      endpoint: 'http://127.0.0.1:8080'
+      watch: true
+      domain: "mesos.localhost"
+      filename: "mesos.tmpl"
+      ExposedByDefault: true
+      ZkDetectionTimeout: 30
+      RefreshSeconds: 30
+      IPSources: "host"
+      StateTimeoutSecond: "host"
+      tls:
+        InsecureSkipVerify: true
+```
+
+
+## Kubernetes Ingress backend
+
+Describing the following [section](https://docs.traefik.io/toml/#kubernetes-ingress-backend)
+
+```yml
+vars:
+  traefik_config:
+    kubernetes:
+      endpoint: "http://localhost:8080"
+      labelselector: "A and not B"
+      namespaces:
+        - "default"
+        - "production"
+```
+
+## Consul backend
+
+Describing the following [section](https://docs.traefik.io/toml/#consul-backend)
+
+```yml
+vars:
+  traefik_config:
+    consul:
+      endpoint: "127.0.0.:8500"
+      watch: true
+      prefix: "traefik"
+      filename: "consul.tmpl"
+      tls:
+        ca: "/etc/ssl/ca.crt"
+        cert: "/etc/ssl/consul.crt"
+        key: "/etc/ssl/consul.key"
+        insecureskipverify: true
+```
+
+## Consul catalog backend
+
+Describing the following [section](https://docs.traefik.io/toml/#consul-catalog-backend)
+
+```yml
+vars:
+  traefik_config:
+    consulCatalog:
+      endpoint: "127.0.0.1:8500"
+      domain: "consul.localhost"
+      prefix: "traefik"
+```
+
+## Etcd backend
+
+Describing the following [section](https://docs.traefik.io/toml/#etcd-backend)
+
+```yml
+vars:
+  traefik_config:
+    etcd:
+      endpoint: "127.0.0.1:2379"
+      watch: true
+      prefix: "/traefik"
+      filename: "etch.tmpl"
+      tls:
+        ca: "/etc/ssl/ca.crt"
+        cert: "/etc/ssl/consul.crt"
+        key: "/etc/ssl/consul.key"
+        insecureskipverify: true
+```
+
+## Zookeeper backend
+
+Describing the following [section](https://docs.traefik.io/toml/#zookeeper-backend)
+
+```yml
+vars:
+  traefik_config:
+    zookeeper:
+      endpoint: "127.0.0.1:2181"
+      watch: true
+      prefix: "/traefik"
+      filename: "zookeeper.tmpl"
+```
+
+## BoltDB backend
+
+Describing the following [section](https://docs.traefik.io/toml/#boltdb-backend)
+
+```yml
+vars:
+  traefik_config:
+    boltdb:
+      endpoint: "/my.db"
+      watch: true
+      prefix: "/traefik"
+```
